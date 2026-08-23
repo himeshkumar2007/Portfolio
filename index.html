@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himesh Kumar — Generative AI Engineer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#050505',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)',
+                        accent: '#4ade80',
+                        accentHover: '#22c55e'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark text-white antialiased overflow-x-hidden selection:bg-accent selection:text-dark">
+
+    <!-- Mini Robot Cursor -->
+    <div id="cursor-robot" class="fixed top-0 left-0 pointer-events-none z-[9999] opacity-0 mix-blend-screen" style="width: 40px; height: 40px; margin-left: -20px; margin-top: -20px;">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-[0_0_8px_rgba(74,222,128,0.8)]">
+            <circle cx="50" cy="50" r="40" stroke="#4ade80" stroke-width="2" stroke-dasharray="20 10 5 10" class="animate-[spin_4s_linear_infinite]" opacity="0.6"/>
+            <circle cx="50" cy="50" r="25" stroke="#4ade80" stroke-width="1" stroke-dasharray="4 6" class="animate-[spin_3s_linear_infinite_reverse]" opacity="0.8"/>
+            <circle cx="50" cy="50" r="12" fill="#4ade80" class="animate-pulse" />
+            <circle cx="50" cy="50" r="4" fill="#050505" />
+            <path d="M50 5 L50 20 M50 95 L50 80 M5 50 L20 50 M95 50 L80 50" stroke="#4ade80" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <!-- WebGL Background Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 p-4 md:p-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass-panel bg-dark/90 px-6 py-3 rounded-full">
+            <div class="font-mono font-bold text-xl tracking-tighter">HIMESH<span class="text-accent">_K</span></div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-300">
+                <a href="#hero" class="hover:text-white transition-colors nav-link">01. Home</a>
+                <a href="#about" class="hover:text-white transition-colors nav-link">02. About</a>
+                <a href="#experience" class="hover:text-white transition-colors nav-link">03. Experience</a>
+                <a href="#projects" class="hover:text-white transition-colors nav-link">04. Projects</a>
+                <a href="#skills" class="hover:text-white transition-colors nav-link">05. Skills</a>
+            </div>
+            <a href="#contact" class="px-5 py-2 rounded-full border border-accent text-accent text-sm font-mono hover:bg-accent hover:text-dark transition-all duration-300">Init_Contact()</a>
+        </div>
+    </nav>
+
+    <main class="relative z-10 w-full">
+        
+        <!-- ============================================
+             1. HERO SECTION
+             ============================================ -->
+        <section id="hero" class="min-h-screen flex items-center justify-center px-6 relative">
+            <div class="max-w-4xl mx-auto w-full z-10 hero-content text-center">
+                <div id="hero-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel border border-accent/30 text-accent font-mono text-xs mb-8 opacity-0">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    <span id="hero-scramble">Generative AI Engineer</span>
+                </div>
+                <h1 id="hero-title" class="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6 opacity-0">
+                    Building <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-blue-500 inline-block" id="hero-word-cycle">Intelligent</span> Systems
+                </h1>
+                <p id="hero-desc" class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed mb-10 opacity-0">
+                    I architect production-grade LLM applications, RAG systems, and AI agents. Passionate about designing reliable infrastructure and enterprise healthcare automation.
+                </p>
+                <div id="hero-buttons" class="flex flex-col sm:flex-row gap-4 justify-center items-center opacity-0">
+                    <a href="#projects" class="px-8 py-4 rounded-full bg-white text-dark font-semibold hover:scale-105 transition-transform duration-300 w-full sm:w-auto">Explore Systems</a>
+                    <a href="https://linkedin.com/in/hkumar58" target="_blank" class="px-8 py-4 rounded-full glass-panel font-semibold hover:border-accent transition-colors duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
+                        LinkedIn
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 reveal reveal-delay-4">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-accent">Scroll</span>
+                <div class="w-px h-16 bg-gradient-to-b from-accent to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             2. ABOUT / BRIEFING SECTION (with photo)
+             ============================================ -->
+        <section id="about" class="py-32 px-6 relative border-t border-glassBorder">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-16 reveal">
+                    <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase">02 // About Me</div>
+                    <h2 class="text-3xl md:text-5xl font-bold">The Engineer Behind<br>the Systems</h2>
+                </div>
+
+                <div class="grid lg:grid-cols-5 gap-12 lg:gap-16 items-center">
+                    <!-- Photo Column -->
+                    <div class="lg:col-span-2 reveal">
+                        <div class="relative group">
+                            <!-- Decorative frame -->
+                            <div class="absolute -inset-2 rounded-2xl border border-accent/20 group-hover:border-accent/50 transition-colors duration-500"></div>
+                            <div class="absolute -inset-4 rounded-3xl border border-glassBorder opacity-50"></div>
+                            
+                            <!-- Photo container -->
+                            <div class="relative rounded-xl overflow-hidden aspect-[3/4] bg-gradient-to-br from-accent/10 via-dark to-blue-500/10">
+                                <!-- Replace this with your actual photo: <img src="your-photo.jpg" ... /> -->
+                                <img src="photo.jpg" alt="Himesh Kumar" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <!-- Fallback placeholder if no photo -->
+                                <div class="w-full h-full items-center justify-center flex-col gap-4 hidden" style="display: flex;">
+                                    <div class="w-24 h-24 rounded-full border-2 border-dashed border-accent/40 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    </div>
+                                    <span class="font-mono text-xs text-gray-500">photo.jpg</span>
+                                </div>
+                                <!-- Overlay gradient -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-transparent opacity-60"></div>
+                            </div>
+
+                            <!-- Floating badge -->
+                            <div class="absolute -bottom-4 -right-4 glass-panel bg-dark/90 px-4 py-2 rounded-full border border-accent/30 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                                <span class="font-mono text-xs text-accent">Available for work</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Column -->
+                    <div class="lg:col-span-3 space-y-8 reveal">
+                        <p class="text-gray-300 text-lg leading-relaxed">
+                            I'm <span class="text-white font-semibold">Himesh Kumar</span>, <span class="text-accent font-semibold inline-block relative" id="about-role-cycle">a Generative AI Engineer</span> specializing in building production-grade LLM applications and enterprise AI infrastructure. I work at the intersection of large language models, retrieval-augmented generation, and autonomous agents.
+                        </p>
+                        <p class="text-gray-400 leading-relaxed">
+                            My focus is on engineering systems that are not just technically impressive, but genuinely useful — from HIPAA-compliant healthcare automation platforms to multi-modal RAG pipelines that process millions of documents. I believe in clean architecture, measurable outcomes, and shipping reliable AI at scale.
+                        </p>
+
+                        <!-- Quick stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-glassBorder">
+                            <div>
+                                <div class="text-3xl font-bold text-white">2+</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">YEARS EXPERIENCE</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-white">65%</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">LATENCY REDUCED</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-white">55%</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">TOKEN SAVINGS</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-accent">∞</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">CURIOSITY</div>
+                            </div>
+                        </div>
+
+                        <!-- Terminal Assistant -->
+                        <div class="pt-6">
+                            <a href="#assistant" class="inline-flex items-center gap-3 px-5 py-3 glass-panel rounded-full hover:border-accent/50 transition-colors group">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg>
+                                <span class="font-mono text-sm text-gray-400 group-hover:text-white transition-colors">Try my AI terminal assistant →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             3. EXPERIENCE SECTION
+             ============================================ -->
+        <section id="experience" class="py-32 px-6 relative z-20 bg-black/20 border-t border-glassBorder">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-24 reveal">
+                    <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase">03 // Career</div>
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">Experience</h2>
+                    <p class="text-gray-400">Professional trajectory in GenAI and machine learning.</p>
+                </div>
+                
+                <div class="relative ml-4 md:ml-0 md:pl-12 space-y-32" id="exp-container">
+                    <!-- Background Line -->
+                    <div class="absolute left-0 top-2 bottom-0 w-px bg-glassBorder md:left-0"></div>
+                    <!-- Animated Active Line -->
+                    <div class="absolute left-0 top-2 bottom-0 w-px bg-accent shadow-[0_0_10px_#4ade80] origin-top scale-y-0 md:left-0 z-10" id="exp-line"></div>
+
+                    <!-- Exp 1 -->
+                    <div class="relative exp-item">
+                        <div class="exp-dot absolute -left-[20px] md:-left-[52px] top-1 w-3 h-3 rounded-full bg-glassBorder border border-gray-500 z-20 transition-all duration-300"></div>
+                        <div class="exp-glow absolute -left-[20px] md:-left-[52px] top-1 w-3 h-3 rounded-full bg-accent blur-[4px] opacity-0 transition-opacity duration-300 z-10"></div>
+                        
+                        <div class="mb-2 flex flex-col md:flex-row md:justify-between md:items-start gap-2">
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Generative AI Engineer <span class="text-gray-500 text-lg font-normal">| KainSkep Solutions</span></h3>
+                            </div>
+                            <span class="font-mono text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full border border-white/10 exp-date transition-colors duration-300">May 2026 – Present</span>
+                        </div>
+                        <ul class="space-y-3 text-gray-400 text-sm leading-relaxed list-disc list-outside ml-4 mt-6">
+                            <li>Architected a production-grade MCP server for secure Claude LLM interaction with HIPAA-compliant databases, cutting clinical lookup time by 65%.</li>
+                            <li>Built AI pipelines and natural language interfaces to transform unstructured patient data into physician-ready reports.</li>
+                            <li>Developed scalable RAG workflows integrating semantic search and agentic reasoning, improving response relevance by 38%.</li>
+                            <li>Optimized LLM inference latency by 40% through prompt caching, context compression, and retrieval optimization.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exp 2 -->
+                    <div class="relative exp-item">
+                        <div class="exp-dot absolute -left-[20px] md:-left-[52px] top-1 w-3 h-3 rounded-full bg-glassBorder border border-gray-500 z-20 transition-all duration-300"></div>
+                        <div class="exp-glow absolute -left-[20px] md:-left-[52px] top-1 w-3 h-3 rounded-full bg-accent blur-[4px] opacity-0 transition-opacity duration-300 z-10"></div>
+                        
+                        <div class="mb-2 flex flex-col md:flex-row md:justify-between md:items-start gap-2">
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">AI/ML Intern <span class="text-gray-500 text-lg font-normal">| Appgallop Pvt. Ltd.</span></h3>
+                            </div>
+                            <span class="font-mono text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full border border-white/10 exp-date transition-colors duration-300">May 2025 – July 2025</span>
+                        </div>
+                        <ul class="space-y-3 text-gray-400 text-sm leading-relaxed list-disc list-outside ml-4 mt-6">
+                            <li>Engineered an enterprise support assistant (Gemini 1.5, LangChain, Pinecone) with hybrid orchestration for dynamic SQL and semantic query routing.</li>
+                            <li>Built an automated knowledge ingestion pipeline and deployed scalable FastAPI REST APIs for live production integration.</li>
+                            <li>Optimized embedding generation strategies and vector indexing to reduce knowledge retrieval latency by 45%.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             4. PROJECTS SECTION (Horizontal Scroll)
+             ============================================ -->
+        <section id="projects" class="py-32 bg-black/40 border-t border-glassBorder relative z-20 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="mb-16 reveal flex flex-col md:flex-row justify-between items-end gap-6">
+                    <div>
+                        <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase">04 // Work</div>
+                        <h2 class="text-4xl md:text-5xl font-bold mb-4">Featured Projects</h2>
+                        <p class="text-gray-400">Deployed systems and research implementations.</p>
+                    </div>
+                    <a href="https://github.com/himeshkumar2007" target="_blank" class="px-5 py-2 glass-panel rounded-full hover:bg-white/5 transition-colors flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                        View GitHub
+                    </a>
+                </div>
+            </div>
+                
+            <!-- Horizontal Scroll Container -->
+            <div id="projects-container" class="h-screen relative w-full">
+                <div class="sticky top-0 h-screen flex items-center overflow-hidden">
+                    <div id="projects-track" class="flex gap-8 px-6 lg:px-[10vw] w-max">
+                        
+                        <!-- Project 1 -->
+                        <article class="glass-panel w-[85vw] md:w-[600px] h-[550px] rounded-[2rem] overflow-hidden border border-glassBorder group flex flex-col shrink-0">
+                            <div class="p-8 h-full flex flex-col justify-between hover:bg-white/5 transition-colors duration-500">
+                                <div>
+                                    <div class="flex items-start justify-between mb-4">
+                                        <h3 class="text-2xl font-bold text-white leading-tight">Enterprise Multi-Modal RAG Platform</h3>
+                                        <span class="font-mono text-xs text-accent bg-accent/10 px-3 py-1 rounded-full border border-accent/20 shrink-0 ml-4">2026</span>
+                                    </div>
+                                    <ul class="space-y-3 text-gray-400 text-sm leading-relaxed list-disc list-outside ml-4 mb-8 pr-4">
+                                        <li>Architected a production-ready RAG platform supporting PDFs, images, spreadsheets, structured databases, and conversational memory.</li>
+                                        <li>Implemented semantic chunking, hybrid search, cross-encoder reranking, metadata filtering, and adaptive retrieval pipelines.</li>
+                                        <li>Reduced LLM token consumption by 55% using contextual compression and intelligent retrieval.</li>
+                                        <li>Integrated persistent conversational memory using Foundry IQ enabling long-term personalized interactions.</li>
+                                    </ul>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mt-auto">
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Python</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">LangChain</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Pinecone</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Claude 3</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Azure AI</span>
+                                </div>
+                            </div>
+                        </article>
+    
+                        <!-- Project 2 -->
+                        <article class="glass-panel w-[85vw] md:w-[600px] h-[550px] rounded-[2rem] overflow-hidden border border-glassBorder group flex flex-col shrink-0">
+                            <div class="p-8 h-full flex flex-col justify-between hover:bg-white/5 transition-colors duration-500">
+                                <div>
+                                    <div class="flex items-start justify-between mb-4">
+                                        <h3 class="text-2xl font-bold text-white leading-tight">Parameter-Efficient Fine-Tuning</h3>
+                                        <span class="font-mono text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full border border-white/10 shrink-0 ml-4">2025</span>
+                                    </div>
+                                    <ul class="space-y-3 text-gray-400 text-sm leading-relaxed list-disc list-outside ml-4 mb-8 pr-4">
+                                        <li>Orchestrated PEFT for open-source LLMs (Llama 3 8B) on constrained enterprise hardware using QLoRA.</li>
+                                        <li>Created an automated data generation pipeline utilizing advanced prompt engineering for domain-specific instruction tuning datasets.</li>
+                                        <li>Achieved near-parity with GPT-4 accuracy on specialized classification tasks using only a 12B parameter model.</li>
+                                        <li>Developed a local evaluation framework for iterative alignment and continuous deployment of fine-tuned weights.</li>
+                                    </ul>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mt-auto">
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">PyTorch</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Hugging Face</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">QLoRA</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-black/50 px-2 py-1 rounded border border-white/10">Llama 3</span>
+                                </div>
+                            </div>
+                        </article>
+                    
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             5. SKILLS SECTION (Capabilities + Tech Stack)
+             ============================================ -->
+        
+        <!-- 5A. Core Capabilities -->
+        <section id="skills" class="py-32 px-6 relative border-t border-glassBorder">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-16 reveal">
+                    <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase">05 // Skills</div>
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">Core Capabilities</h2>
+                    <p class="text-gray-400 max-w-2xl">Engineering solutions at the bleeding edge of AI.</p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <!-- Left: Tactile Brutalist List -->
+                    <div class="flex flex-col gap-0 border-t border-glassBorder reveal" id="cap-list">
+                        <!-- Item 1 -->
+                        <div class="cap-item border-b border-glassBorder py-24 transition-all duration-300 relative overflow-hidden" data-target="cap-1">
+                            <div class="cap-bg absolute inset-0 bg-gradient-to-r from-accent/5 to-transparent opacity-0 transition-opacity duration-300"></div>
+                            <div class="text-xs font-mono text-accent mb-2 relative z-10">01 // ORCHESTRATION</div>
+                            <h3 class="text-3xl md:text-4xl font-bold text-gray-500 transition-colors relative z-10">Multi-Agent Systems</h3>
+                        </div>
+                        <!-- Item 2 -->
+                        <div class="cap-item border-b border-glassBorder py-24 transition-all duration-300 relative overflow-hidden" data-target="cap-2">
+                            <div class="cap-bg absolute inset-0 bg-gradient-to-r from-accent/5 to-transparent opacity-0 transition-opacity duration-300"></div>
+                            <div class="text-xs font-mono text-accent mb-2 relative z-10">02 // RETRIEVAL</div>
+                            <h3 class="text-3xl md:text-4xl font-bold text-gray-500 transition-colors relative z-10">Advanced RAG</h3>
+                        </div>
+                        <!-- Item 3 -->
+                        <div class="cap-item border-b border-glassBorder py-24 transition-all duration-300 relative overflow-hidden" data-target="cap-3">
+                            <div class="cap-bg absolute inset-0 bg-gradient-to-r from-accent/5 to-transparent opacity-0 transition-opacity duration-300"></div>
+                            <div class="text-xs font-mono text-accent mb-2 relative z-10">03 // OPTIMIZATION</div>
+                            <h3 class="text-3xl md:text-4xl font-bold text-gray-500 transition-colors relative z-10">LLM Fine-Tuning</h3>
+                        </div>
+                        <!-- Item 4 -->
+                        <div class="cap-item border-b border-glassBorder py-24 transition-all duration-300 relative overflow-hidden" data-target="cap-4">
+                            <div class="cap-bg absolute inset-0 bg-gradient-to-r from-accent/5 to-transparent opacity-0 transition-opacity duration-300"></div>
+                            <div class="text-xs font-mono text-accent mb-2 relative z-10">04 // INFRASTRUCTURE</div>
+                            <h3 class="text-3xl md:text-4xl font-bold text-gray-500 transition-colors relative z-10">Scalable MLOps</h3>
+                        </div>
+                    </div>
+
+                    <!-- Right: Dynamic Viewport -->
+                    <div class="glass-panel rounded-2xl h-[400px] p-1 relative overflow-hidden reveal lg:sticky lg:top-32" id="cap-viewport">
+                        <div class="absolute inset-0 bg-black/80 m-1 rounded-xl shadow-inner border border-glassBorder overflow-hidden">
+                            
+                            <!-- Placeholder -->
+                            <div class="absolute inset-0 flex items-center justify-center text-gray-500 font-mono text-xs transition-opacity duration-300" id="cap-placeholder">
+                                > AWAITING SELECTION...
+                            </div>
+                            
+                            <!-- Cap 1: Agents -->
+                            <div id="cap-1" class="cap-content absolute inset-0 opacity-0 pointer-events-none flex flex-col p-6 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:16px_16px]">
+                                <div class="flex items-center gap-2 mb-6 border-b border-glassBorder pb-3">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                                    <span class="ml-2 font-mono text-xs text-gray-400">graph_router.py</span>
+                                </div>
+                                <pre class="font-mono text-xs text-accent overflow-hidden whitespace-pre-wrap leading-relaxed"><code class="text-blue-400">def</code> <code class="text-yellow-200">route_query</code>(state: State):
+    <code class="text-gray-500">"""Route query to specialized agent."""</code>
+    intent = classifier(state.query)
+    
+    <code class="text-blue-400">if</code> intent == <code class="text-green-300">"math"</code>:
+        <code class="text-blue-400">return</code> {<code class="text-green-300">"next"</code>: <code class="text-green-300">"math_agent"</code>}
+    <code class="text-blue-400">elif</code> intent == <code class="text-green-300">"search"</code>:
+        <code class="text-blue-400">return</code> {<code class="text-green-300">"next"</code>: <code class="text-green-300">"research_agent"</code>}
+    
+    <code class="text-blue-400">return</code> {<code class="text-green-300">"next"</code>: <code class="text-green-300">"general_llm"</code>}</pre>
+                            </div>
+
+                            <!-- Cap 2: RAG -->
+                            <div id="cap-2" class="cap-content absolute inset-0 opacity-0 pointer-events-none flex flex-col p-6 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:16px_16px]">
+                                <div class="flex items-center gap-2 mb-6 border-b border-glassBorder pb-3">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                                    <span class="ml-2 font-mono text-xs text-gray-400">semantic_search.py</span>
+                                </div>
+                                <pre class="font-mono text-xs text-accent overflow-hidden whitespace-pre-wrap leading-relaxed">query_embedding = get_embedding(query)
+results = pinecone.query(
+    vector=query_embedding,
+    top_k=5,
+    include_metadata=<code class="text-purple-400">True</code>,
+    filter={
+        <code class="text-green-300">"department"</code>: {<code class="text-green-300">"$eq"</code>: <code class="text-green-300">"engineering"</code>}
+    }
+)
+<code class="text-gray-500"># Apply cross-encoder re-ranking</code>
+reranked = cross_encoder.predict(query, results)</pre>
+                            </div>
+
+                            <!-- Cap 3: Fine-tuning -->
+                            <div id="cap-3" class="cap-content absolute inset-0 opacity-0 pointer-events-none flex flex-col p-6">
+                                <div class="flex h-full flex-col justify-center gap-4">
+                                    <div class="text-xs font-mono text-gray-400 mb-2">> EPOCH 4/5 | LOSS: 0.824</div>
+                                    <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                                        <div class="w-[80%] h-full bg-gradient-to-r from-purple-500 to-accent animate-pulse"></div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4 mt-4">
+                                        <div class="border border-glassBorder p-4 rounded bg-black/50">
+                                            <div class="text-[10px] text-gray-500 font-mono">METHOD</div>
+                                            <div class="text-sm text-purple-400 font-bold">QLoRA / PEFT</div>
+                                        </div>
+                                        <div class="border border-glassBorder p-4 rounded bg-black/50">
+                                            <div class="text-[10px] text-gray-500 font-mono">BASE MODEL</div>
+                                            <div class="text-sm text-purple-400 font-bold">Llama-3 70B</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cap 4: MLOps -->
+                            <div id="cap-4" class="cap-content absolute inset-0 opacity-0 pointer-events-none flex flex-col p-6">
+                                <div class="flex items-center justify-between border-b border-glassBorder pb-4 mb-4">
+                                    <div class="font-mono text-xs text-accent">DEPLOYMENT STATUS</div>
+                                    <div class="flex items-center gap-2 text-[10px] text-green-400 font-mono border border-green-500/30 bg-green-500/10 px-2 py-1 rounded">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> HEALTHY
+                                    </div>
+                                </div>
+                                <div class="space-y-3 font-mono text-xs text-gray-400">
+                                    <div class="flex justify-between"><span>API Gateway</span> <span class="text-white">AWS API Gateway</span></div>
+                                    <div class="flex justify-between"><span>Compute</span> <span class="text-white">K8s / EKS</span></div>
+                                    <div class="flex justify-between"><span>Inference</span> <span class="text-white">vLLM / TensorRT</span></div>
+                                    <div class="flex justify-between"><span>CI/CD</span> <span class="text-white">GitHub Actions</span></div>
+                                    <div class="flex justify-between border-t border-glassBorder pt-3 mt-2">
+                                        <span>Avg Latency</span> <span class="text-accent font-bold">124ms</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5B. Tech Stack: Sticky Stacking Cards -->
+        <section id="stack" class="py-32 px-6 relative z-20">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-24 text-center reveal">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">Engineering Stack</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">The tools and frameworks I use to build production systems.</p>
+                </div>
+                
+                <div class="relative" id="stack-cards">
+                    <!-- Card 1 -->
+                    <div class="stack-card sticky top-32 glass-panel p-8 md:p-12 rounded-3xl mb-8 shadow-2xl border-t-2 border-t-accent origin-top bg-black/80 backdrop-blur-xl transition-all duration-300">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                            <div class="md:w-1/2">
+                                <div class="text-accent font-mono text-xs mb-2">LAYER 01</div>
+                                <h3 class="text-4xl font-bold mb-2 text-white">AI / ML Core</h3>
+                                <p class="text-gray-400 text-sm">Model inference, training, and deployment optimization.</p>
+                            </div>
+                            <div class="md:w-1/2 flex flex-wrap gap-3">
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-accent hover:text-accent transition-colors cursor-default">PyTorch</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-accent hover:text-accent transition-colors cursor-default">TensorFlow</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-accent hover:text-accent transition-colors cursor-default">Transformers</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-accent hover:text-accent transition-colors cursor-default">vLLM</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-accent hover:text-accent transition-colors cursor-default">ONNX Runtime</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2 -->
+                    <div class="stack-card sticky top-40 glass-panel p-8 md:p-12 rounded-3xl mb-8 shadow-2xl border-t-2 border-t-blue-500 origin-top bg-black/80 backdrop-blur-xl transition-all duration-300">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                            <div class="md:w-1/2">
+                                <div class="text-blue-400 font-mono text-xs mb-2">LAYER 02</div>
+                                <h3 class="text-4xl font-bold mb-2 text-white">Data & Backend</h3>
+                                <p class="text-gray-400 text-sm">High-throughput data pipelines and robust API architectures.</p>
+                            </div>
+                            <div class="md:w-1/2 flex flex-wrap gap-3">
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-blue-400 hover:text-blue-400 transition-colors cursor-default">Python</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-blue-400 hover:text-blue-400 transition-colors cursor-default">FastAPI</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-blue-400 hover:text-blue-400 transition-colors cursor-default">PostgreSQL</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-blue-400 hover:text-blue-400 transition-colors cursor-default">Pinecone</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-blue-400 hover:text-blue-400 transition-colors cursor-default">Redis</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="stack-card sticky top-48 glass-panel p-8 md:p-12 rounded-3xl mb-8 shadow-2xl border-t-2 border-t-yellow-500 origin-top bg-black/80 backdrop-blur-xl transition-all duration-300">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                            <div class="md:w-1/2">
+                                <div class="text-yellow-400 font-mono text-xs mb-2">LAYER 03</div>
+                                <h3 class="text-4xl font-bold mb-2 text-white">Infrastructure</h3>
+                                <p class="text-gray-400 text-sm">Scalable cloud deployments and CI/CD automation.</p>
+                            </div>
+                            <div class="md:w-1/2 flex flex-wrap gap-3">
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-yellow-400 hover:text-yellow-400 transition-colors cursor-default">AWS</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-yellow-400 hover:text-yellow-400 transition-colors cursor-default">Docker</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-yellow-400 hover:text-yellow-400 transition-colors cursor-default">Kubernetes</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-yellow-400 hover:text-yellow-400 transition-colors cursor-default">Terraform</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-yellow-400 hover:text-yellow-400 transition-colors cursor-default">GitHub Actions</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="stack-card sticky top-56 glass-panel p-8 md:p-12 rounded-3xl shadow-2xl border-t-2 border-t-purple-500 origin-top bg-black/80 backdrop-blur-xl transition-all duration-300">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                            <div class="md:w-1/2">
+                                <div class="text-purple-400 font-mono text-xs mb-2">LAYER 04</div>
+                                <h3 class="text-4xl font-bold mb-2 text-white">GenAI Apps</h3>
+                                <p class="text-gray-400 text-sm">Orchestration layers for autonomous agents.</p>
+                            </div>
+                            <div class="md:w-1/2 flex flex-wrap gap-3">
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-purple-400 hover:text-purple-400 transition-colors cursor-default">LangChain</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-purple-400 hover:text-purple-400 transition-colors cursor-default">LangGraph</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-purple-400 hover:text-purple-400 transition-colors cursor-default">OpenAI API</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-purple-400 hover:text-purple-400 transition-colors cursor-default">Anthropic API</span>
+                                <span class="px-4 py-2 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-gray-300 hover:border-purple-400 hover:text-purple-400 transition-colors cursor-default">DSPy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             6. TERMINAL AI ASSISTANT
+             ============================================ -->
+        <section id="assistant" class="py-32 px-6 border-t border-glassBorder">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-12 reveal">
+                    <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase">// Interactive</div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">AI Terminal</h2>
+                    <p class="text-gray-400">Query my experience, stack, and projects through this simulated LLM terminal.</p>
+                </div>
+                
+                <div class="glass-panel rounded-2xl overflow-hidden border border-glassBorder shadow-2xl reveal">
+                    <!-- Terminal Header -->
+                    <div class="bg-black/40 px-4 py-3 border-b border-glassBorder flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div class="mx-auto font-mono text-xs text-gray-500 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M7 9h.01"></path><path d="M11 9h6"></path><path d="M7 13h.01"></path><path d="M11 13h6"></path><path d="M7 17h.01"></path><path d="M11 17h6"></path></svg>
+                            portfolio_assistant_v2.1
+                        </div>
+                    </div>
+                    
+                    <!-- Terminal Body -->
+                    <div class="p-6 h-[400px] flex flex-col font-mono text-sm relative">
+                        <div id="chat-history" class="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar pb-4">
+                            <!-- Welcome Message -->
+                            <div class="flex gap-4 ai-message">
+                                <div class="shrink-0 w-8 h-8 rounded-full bg-accent/20 border border-accent/50 flex items-center justify-center text-accent">AI</div>
+                                <div class="pt-1 text-gray-300 leading-relaxed">
+                                    <p class="mb-2">System initialized. I am the portfolio assistant.</p>
+                                    <p>I can provide detailed information about the engineer's tech stack, system architecture experience, and past projects. How can I assist you?</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Input Area -->
+                        <div class="mt-4 pt-4 border-t border-glassBorder relative">
+                            <div class="flex gap-2 mb-3 overflow-x-auto custom-scrollbar pb-2">
+                                <button class="suggestion-chip px-3 py-1 rounded-full border border-gray-700 hover:border-accent hover:text-accent text-xs whitespace-nowrap transition-colors" data-cmd="What is your core tech stack?">Tech Stack</button>
+                                <button class="suggestion-chip px-3 py-1 rounded-full border border-gray-700 hover:border-accent hover:text-accent text-xs whitespace-nowrap transition-colors" data-cmd="Tell me about your RAG experience.">RAG Experience</button>
+                                <button class="suggestion-chip px-3 py-1 rounded-full border border-gray-700 hover:border-accent hover:text-accent text-xs whitespace-nowrap transition-colors" data-cmd="List your most complex projects.">Complex Projects</button>
+                            </div>
+                            <form id="terminal-form" class="flex items-center gap-2">
+                                <span class="text-accent font-bold">~ $</span>
+                                <input type="text" id="terminal-input" class="flex-1 bg-transparent border-none outline-none text-white font-mono" placeholder="Type a command or question..." autocomplete="off">
+                                <button type="submit" class="text-gray-500 hover:text-accent transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             7. CONTACT SECTION
+             ============================================ -->
+        <footer id="contact" class="py-32 px-6 border-t border-glassBorder relative overflow-hidden">
+            <div class="absolute inset-0 bg-accent/5 blur-[100px] rounded-t-full"></div>
+            <div class="max-w-4xl mx-auto relative z-10">
+                <div class="text-center mb-16">
+                    <div class="text-xs font-mono text-accent mb-3 tracking-widest uppercase reveal">06 // Contact</div>
+                    <h2 class="text-4xl md:text-6xl font-bold mb-6 reveal">Let's Build<br>Something Great</h2>
+                    <p class="text-gray-400 max-w-lg mx-auto mb-10 reveal">Currently open for new opportunities to build frontier AI systems. Let's connect.</p>
+                    <a href="mailto:himeshkumar5048@gmail.com" class="inline-flex items-center gap-2 px-8 py-4 bg-accent text-dark font-bold rounded-full hover:scale-105 transition-transform duration-300 reveal">
+                        Initialize Communication
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </a>
+                </div>
+
+                <!-- Social Links Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16 reveal">
+                    <a href="mailto:himeshkumar5048@gmail.com" class="glass-panel p-5 rounded-xl text-center hover:border-accent/50 transition-colors group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-gray-500 group-hover:text-accent transition-colors"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <div class="font-mono text-xs text-gray-500 group-hover:text-white transition-colors">Email</div>
+                    </a>
+                    <a href="https://github.com/himeshkumar2007" target="_blank" class="glass-panel p-5 rounded-xl text-center hover:border-accent/50 transition-colors group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-gray-500 group-hover:text-accent transition-colors"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                        <div class="font-mono text-xs text-gray-500 group-hover:text-white transition-colors">GitHub</div>
+                    </a>
+                    <a href="https://linkedin.com/in/hkumar58" target="_blank" class="glass-panel p-5 rounded-xl text-center hover:border-accent/50 transition-colors group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-gray-500 group-hover:text-accent transition-colors"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                        <div class="font-mono text-xs text-gray-500 group-hover:text-white transition-colors">LinkedIn</div>
+                    </a>
+                    <a href="#hero" class="glass-panel p-5 rounded-xl text-center hover:border-accent/50 transition-colors group nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-gray-500 group-hover:text-accent transition-colors"><path d="m18 15-6-6-6 6"/></svg>
+                        <div class="font-mono text-xs text-gray-500 group-hover:text-white transition-colors">Back to Top</div>
+                    </a>
+                </div>
+                
+                <div class="pt-8 border-t border-glassBorder flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-mono text-gray-600">
+                    <div>© 2026 Himesh Kumar. All systems operational.</div>
+                    <div class="flex gap-4">
+                        <a href="https://github.com/himeshkumar2007" target="_blank" class="hover:text-accent transition-colors">GitHub</a>
+                        <a href="https://linkedin.com/in/hkumar58" target="_blank" class="hover:text-accent transition-colors">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <!-- Three.js for 3D elements -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script src="app.js"></script>
+    <script src="network.js"></script>
+    <script src="terminal.js"></script>
+</body>
+</html>
