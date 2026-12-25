@@ -26,8 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Grid Dimensions for the Wave
         const SEPARATION = 30;
-        const AMOUNTX = 100;
-        const AMOUNTY = 100;
+        // Fewer particles on small / touch screens to keep phones smooth
+        const isSmall = window.innerWidth < 768;
+        const AMOUNTX = isSmall ? 60 : 100;
+        const AMOUNTY = isSmall ? 60 : 100;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const numParticles = AMOUNTX * AMOUNTY;
         const positions = new Float32Array(numParticles * 3);
@@ -120,8 +123,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let count = 0;
 
+        // Only animate while the hero is on screen and the tab is visible
+        let heroVisible = true;
+        let rafId = null;
+        const hero = document.getElementById('hero');
+        if (hero && 'IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                heroVisible = entry.isIntersecting;
+                container.style.opacity = heroVisible ? '1' : '0.25';
+                if (heroVisible && !rafId && !document.hidden) animate();
+            }, { threshold: 0 }).observe(hero);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && heroVisible && !rafId) animate();
+        });
+
         const animate = () => {
-            requestAnimationFrame(animate);
+            rafId = null;
+            if (document.hidden || !heroVisible) return;
+            if (!reduceMotion) rafId = requestAnimationFrame(animate);
 
             // Subtle parallax based on mouse
             camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;

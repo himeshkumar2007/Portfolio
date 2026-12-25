@@ -12,11 +12,11 @@ document.addEventListener("DOMContentLoaded", () => {
         infinite: false,
     });
 
-    function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    // Note: Lenis is driven only by the GSAP ticker below. A second
+    // requestAnimationFrame loop made it step twice per frame (jumpy scroll).
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    window.__lenis = lenis;
 
     // 2. Register GSAP ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
        2.5 Custom Robot Cursor
        ============================================== */
     const robotCursor = document.getElementById('cursor-robot');
-    if (robotCursor) {
+    if (robotCursor && !isTouch) {
         // High performance setters for smooth following
         const xTo = gsap.quickTo(robotCursor, "x", {duration: 0.5, ease: "power3"});
         const yTo = gsap.quickTo(robotCursor, "y", {duration: 0.5, ease: "power3"});
@@ -147,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filter: 'blur(0px)',
             duration: 1.5,
             ease: "power4.out",
+            clearProps: 'filter', // a lingering filter keeps re-rasterising the gradient text (flicker)
             delay: 1.2 // wait for badge scramble
         });
     }
@@ -154,9 +155,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // C. Fade up desc and buttons
     const desc = document.getElementById('hero-desc');
     const buttons = document.getElementById('hero-buttons');
+    const metrics = document.getElementById('hero-metrics');
     if (desc && buttons) {
-        gsap.set([desc, buttons], { y: 30, opacity: 0 });
-        gsap.to([desc, buttons], {
+        const heroParts = [desc, buttons, metrics].filter(Boolean);
+        gsap.set(heroParts, { y: 30, opacity: 0 });
+        gsap.to(heroParts, {
             y: 0,
             opacity: 1,
             duration: 1,
@@ -168,10 +171,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // D. Hero Word Cycle Animation ("Intelligent" → "Autonomous" → "Adaptive" → ...)
     const heroWordCycle = document.getElementById('hero-word-cycle');
-    if (heroWordCycle) {
-        const heroWords = ['Intelligent', 'Autonomous', 'Adaptive', 'Scalable', 'Intelligent'];
+    if (heroWordCycle && !prefersReducedMotion) {
+        const heroWords = ['Intelligent', 'Autonomous', 'Adaptive', 'Scalable'];
         let heroWordIndex = 0;
-        const chars = '!<>-_\\/[]{}—=+*^?#_';
+
+        // Reserve the widest word's width so the headline never re-centres
+        // while letters scramble (that constant shifting was the flicker).
+        const lockWidth = () => {
+            heroWordCycle.style.width = '';
+            const current = heroWordCycle.textContent;
+            let max = 0;
+            heroWords.forEach(word => {
+                heroWordCycle.textContent = word;
+                max = Math.max(max, heroWordCycle.getBoundingClientRect().width);
+            });
+            heroWordCycle.textContent = current;
+            heroWordCycle.style.width = `${Math.ceil(max)}px`;
+        };
+        lockWidth();
+        document.fonts && document.fonts.ready.then(lockWidth);
+        window.addEventListener('resize', lockWidth);
+        const chars = 'abcdeghknopqrsuvxyz'; // lowercase, no wide m/w: keeps glyph widths close to the real words
         
         function scrambleToWord(element, newWord, callback) {
             const oldWord = element.innerText;
@@ -216,28 +236,13 @@ document.addEventListener("DOMContentLoaded", () => {
         setInterval(() => {
             heroWordIndex = (heroWordIndex + 1) % heroWords.length;
             // Animate out then scramble in
-            gsap.to(heroWordCycle, {
-                y: -8,
-                opacity: 0.3,
-                duration: 0.25,
-                ease: "power2.in",
-                onComplete: () => {
-                    scrambleToWord(heroWordCycle, heroWords[heroWordIndex], () => {
-                        gsap.to(heroWordCycle, {
-                            y: 0,
-                            opacity: 1,
-                            duration: 0.4,
-                            ease: "power2.out"
-                        });
-                    });
-                }
-            });
+            scrambleToWord(heroWordCycle, heroWords[heroWordIndex]);
         }, 3000);
     }
 
     // E. About Section Role Cycle ("a Generative AI Engineer" → "an AI/ML Engineer" → "a Software Engineer")
     const aboutRoleCycle = document.getElementById('about-role-cycle');
-    if (aboutRoleCycle) {
+    if (aboutRoleCycle && !prefersReducedMotion) {
         const roles = [
             'a Generative AI Engineer',
             'an AI/ML Engineer', 
@@ -285,6 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 4. Standard Scroll Reveal Animations
     const revealElements = document.querySelectorAll('.reveal');
     revealElements.forEach((el) => {
+        if (prefersReducedMotion) { gsap.set(el, { opacity: 1, y: 0 }); return; }
         gsap.to(el, {
             scrollTrigger: {
                 trigger: el,
@@ -303,14 +309,109 @@ document.addEventListener("DOMContentLoaded", () => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
             const targetId = this.getAttribute('href');
+            closeMobileMenu();
             if (targetId && targetId !== '#') {
                 const target = document.querySelector(targetId);
                 if (target) {
-                    lenis.scrollTo(target, { offset: -80 });
+                    lenis.scrollTo(target, { offset: -80, immediate: prefersReducedMotion });
                 }
             }
         });
     });
+
+    /* ==============================================
+       5b. Mobile menu
+       ============================================== */
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    function closeMobileMenu() {
+        if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => {
+            const open = mobileMenu.classList.toggle('hidden') === false;
+            menuBtn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+    }
+
+    /* ==============================================
+       5c. Scroll progress bar + active nav link
+       ============================================== */
+    const progressBar = document.getElementById('scroll-progress');
+    if (progressBar) {
+        lenis.on('scroll', ({ progress }) => {
+            progressBar.style.transform = `scaleX(${progress})`;
+        });
+    }
+    document.querySelectorAll('main section[id], main footer[id]').forEach(section => {
+        ScrollTrigger.create({
+            trigger: section,
+            start: 'top 45%',
+            end: 'bottom 45%',
+            onToggle: (self) => {
+                if (!self.isActive) return;
+                document.querySelectorAll('[data-nav]').forEach(link => {
+                    link.classList.toggle('nav-active', link.getAttribute('href') === `#${section.id}`);
+                });
+            }
+        });
+    });
+
+    /* ==============================================
+       5d. Impact metric count-up
+       ============================================== */
+    document.querySelectorAll('[data-count]').forEach(el => {
+        const end = parseFloat(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        if (prefersReducedMotion) { el.textContent = end + suffix; return; }
+        const obj = { v: 0 };
+        el.textContent = '0' + suffix;
+        gsap.to(obj, {
+            v: end,
+            duration: 1.6,
+            delay: el.closest('#hero') ? 2 : 0, // wait for hero intro
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            onUpdate: () => { el.textContent = Math.round(obj.v) + suffix; }
+        });
+    });
+
+    /* ==============================================
+       5e. Spotlight hover on cards (mouse-follow glow)
+       ============================================== */
+    document.querySelectorAll('.spotlight').forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+    });
+
+    /* ==============================================
+       5f. Copy email to clipboard
+       ============================================== */
+    const toast = document.getElementById('toast');
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(btn.dataset.copy);
+                if (toast) {
+                    toast.textContent = 'Email copied to clipboard';
+                    toast.classList.add('toast-show');
+                    setTimeout(() => toast.classList.remove('toast-show'), 2000);
+                }
+            } catch (_) {
+                window.location.href = `mailto:${btn.dataset.copy}`;
+            }
+        });
+    });
+
+    // Footer year
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
 
     /* ==============================================
        6. Scroll-driven Capabilities Accordion
@@ -473,24 +574,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectsTrack = document.getElementById('projects-track');
 
     if (projectsContainer && projectsTrack) {
-        // Calculate the maximum scroll distance
-        let getScrollAmount = () => -(projectsTrack.scrollWidth - window.innerWidth);
-        
-        // Ensure accurate calculations if window resizes
-        ScrollTrigger.addEventListener("refresh", () => getScrollAmount());
+        const cards = projectsTrack.querySelectorAll('article');
+        const projCount = document.getElementById('proj-count');
+        const projBar = document.getElementById('proj-bar');
+        const projTotal = document.getElementById('proj-total');
+        if (projTotal) projTotal.textContent = String(cards.length).padStart(2, '0');
 
-        gsap.to(projectsTrack, {
-            x: getScrollAmount,
-            ease: "none",
-            scrollTrigger: {
-                trigger: projectsContainer,
-                start: "top top",
-                end: () => `+=${projectsTrack.scrollWidth - window.innerWidth}`,
-                pin: true,
-                scrub: 1,
-                invalidateOnRefresh: true,
-                anticipatePin: 1
-            }
+        // Horizontal pinned scroll only where cards fit the screen (tablet+).
+        // On phones the cards simply stack, so nothing gets cut off.
+        gsap.matchMedia().add('(min-width: 768px)', () => {
+            const distance = () => projectsTrack.scrollWidth - window.innerWidth;
+            gsap.to(projectsTrack, {
+                x: () => -distance(),
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: projectsContainer,
+                    start: 'top top',
+                    end: () => `+=${distance()}`,
+                    pin: true,
+                    scrub: 1,
+                    invalidateOnRefresh: true,
+                    anticipatePin: 1,
+                    onUpdate: (self) => {
+                        if (projBar) projBar.style.transform = `scaleX(${self.progress})`;
+                        if (projCount) {
+                            const idx = Math.min(cards.length, Math.floor(self.progress * cards.length) + 1);
+                            projCount.textContent = String(idx).padStart(2, '0');
+                        }
+                    }
+                }
+            });
         });
     }
+
+    // Triggers were created top-to-bottom out of order with the pinned
+    // projects section; sort so positions account for the pin spacing.
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
 });
