@@ -1,0 +1,10 @@
+# Files Cloudflare must NOT publish (only the website itself is served)
+.git
+.github
+.claude
+.wrangler
+node_modules
+.gitignore
+.assetsignore
+wrangler.jsonc
+README.md
